@@ -59,7 +59,7 @@ svg.i{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.9;stro
 .hd h1{margin:0;font-size:inherit;max-width:calc(100% - 116px)}
 .hd h1 button{display:flex;align-items:center;gap:6px;max-width:100%;text-align:left}
 .hd b{font-size:27px;line-height:1.2;font-weight:800;letter-spacing:-.025em;overflow-wrap:anywhere}
-.hd .sp{position:absolute;right:12px;top:calc(5px + var(--st));display:flex;align-items:flex-end;gap:2px;pointer-events:none}.hd .sp .leaf{width:36px;height:36px;transform:rotate(-8deg)}
+.hd .sp{position:absolute;right:12px;top:calc(5px + var(--st));display:flex;align-items:flex-end;gap:2px;pointer-events:none}
 .st{display:flex;gap:14px;overflow-x:auto;padding:12px 14px 12px;border-bottom:1px solid var(--line);scrollbar-width:none}
 .st button{flex:none;width:72px;text-align:center;font-size:13px;line-height:1.25}
 .st i{display:grid;place-items:center;width:72px;height:72px;border-radius:50%;padding:3px;margin-bottom:5px;background:#d5dbd1;font-style:normal}
@@ -91,7 +91,7 @@ img:not([src]){visibility:hidden}
 .gb{min-height:50px;border-radius:12px;background:var(--leaf);color:#fff;font-weight:700;padding:0 22px}
 </style>
 <div class="col">
-  <div class="hd"><h1><button id="alb"><b id="albn"></b><svg class="i"><use href="#down"/></svg></button></h1><span class="sp"><u class="leaf" aria-hidden="true"></u><u class="girl" aria-hidden="true"></u></span></div>
+  <div class="hd"><h1><button id="alb"><b id="albn"></b><svg class="i"><use href="#down"/></svg></button></h1><span class="sp"><u class="girl" aria-hidden="true"></u></span></div>
   <div class="st" id="st" role="group" aria-label="Album"></div>
   <div class="ins" id="ins" hidden><b>Cài ra màn hình chính rồi hãy chụp</b>Trong Safari, bấm nút Chia sẻ, chọn “Thêm vào MH chính”. Ảnh chụp ở đây không tự chuyển sang app đã cài.</div>
   <div id="feed"></div>
@@ -205,7 +205,7 @@ nav #go i{width:60px;height:46px;border-radius:15px;background:var(--leaf);color
 dialog{border:0;border-radius:22px 22px 0 0;background:#fff;color:var(--ink);padding:20px 18px calc(20px + var(--sb)*.7);width:100%;max-width:480px;margin:auto auto 0;max-height:88dvh;overflow:auto}
 dialog::backdrop{background:rgba(27,31,25,.5)}
 dialog h3{margin:0 0 4px;font-size:21px;line-height:1.25;overflow-wrap:anywhere}
-dialog .top{float:right;margin:-8px 0 -12px;width:58px;height:57px}dialog p{margin:0 0 14px;color:var(--mute)}
+dialog .top{float:right;margin:-8px 0 -12px;width:52px;height:52px}dialog p{margin:0 0 14px;color:var(--mute)}
 dialog label{display:block;font-size:14px;font-weight:600;margin:12px 0 5px}
 dialog input{width:100%;height:50px;border:0;border-radius:12px;background:var(--soft);padding:0 14px;font-size:16px}
 dialog input::placeholder{font-weight:400;color:var(--mute)}
@@ -433,7 +433,7 @@ const need=(inp,msg)=>{inp.setCustomValidity(msg);if(msg){inp.reportValidity();i
 const free=(inp,id)=>{const v=inp.value.trim().toLowerCase();return need(inp,!v?'Gõ tên album':albs.some(a=>a.id!==id&&a.name.toLowerCase()===v)?'Tên này đã có':'')};
 function askDel(k,fn){ask(`<form><h3>Xóa ${k} ảnh?</h3><p>Ảnh sẽ bị xóa khỏi album.</p><div class="ac"><button type="button" data-x>Giữ lại</button><button class="d">Xóa</button></div></form>`,fn)}
 function shootSheet(code='',note=''){
-  ask(`<form novalidate><u class="girl top" aria-hidden="true"></u><h3>Chụp ảnh mới</h3><label>Album</label><button type="button" class="ca" id="sa"><span>${esc(aname())}</span>${ic('down')}</button><label for="code">Mã hàng</label><input id="code" autocomplete="off" autocapitalize="characters" placeholder="Gõ mã hàng" value="${esc(code)}">${recent(al).length?`<p class="rc">Mã gần đây trong ${esc(aname())}</p><div class="pk">${recent(al).slice(0,6).map(c=>`<button type="button" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>`:''}<label for="note">Ghi chú (không bắt buộc)</label><input id="note" autocomplete="off" placeholder="Ví dụ: hàng đầu chuyền" value="${esc(note)}"><div class="ac"><button type="button" data-x>Hủy</button><button class="p">Bắt đầu chụp</button></div></form>`,v=>{if(!need($('code'),v?'':'Gõ mã hàng trước'))return false;start(v.toUpperCase(),$('note').value.trim())});
+  ask(`<form novalidate><u class="leaf top" aria-hidden="true"></u><h3>Chụp ảnh mới</h3><label>Album</label><button type="button" class="ca" id="sa"><span>${esc(aname())}</span>${ic('down')}</button><label for="code">Mã hàng</label><input id="code" autocomplete="off" autocapitalize="characters" placeholder="Gõ mã hàng" value="${esc(code)}">${recent(al).length?`<p class="rc">Mã gần đây trong ${esc(aname())}</p><div class="pk">${recent(al).slice(0,6).map(c=>`<button type="button" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>`:''}<label for="note">Ghi chú (không bắt buộc)</label><input id="note" autocomplete="off" placeholder="Ví dụ: hàng đầu chuyền" value="${esc(note)}"><div class="ac"><button type="button" data-x>Hủy</button><button class="p">Bắt đầu chụp</button></div></form>`,v=>{if(!need($('code'),v?'':'Gõ mã hàng trước'))return false;start(v.toUpperCase(),$('note').value.trim())});
   dg.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{$('code').value=b.dataset.c;$('code').setCustomValidity('')});
   $('sa').onclick=()=>{const c=$('code').value,t=$('note').value;pickAl('Chụp vào album nào?',id=>{setAl(id);render();shootSheet(c,t)},true)};
 }
@@ -569,7 +569,7 @@ function watch(){document.querySelectorAll('img[data-b]').forEach(i=>{if(!i.eye)
 function toast(t){const e=$('ts');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),3500)}
 
 const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),alone=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
-async function usage(){let t='';try{const e=await navigator.storage.estimate(),m=e.usage/1048576;if(m>1)t=` App đang dùng khoảng ${m<1024?Math.round(m)+' MB':(m/1024).toFixed(1).replace('.',',')+' GB'}.`}catch(_){}$('dm').textContent='Ảnh chỉ nằm trên điện thoại này, xóa app là mất. Ảnh cần giữ thì hãy chia sẻ ra ngoài.'+t+' Bản 1.0'}
+async function usage(){let t='';try{const e=await navigator.storage.estimate(),m=e.usage/1048576;if(m>1)t=` App đang dùng khoảng ${m<1024?Math.round(m)+' MB':(m/1024).toFixed(1).replace('.',',')+' GB'}.`}catch(_){}$('dm').textContent='Ảnh chỉ nằm trên điện thoại này, xóa app là mất. Ảnh cần giữ thì hãy chia sẻ ra ngoài.'+t+' Bản 1.1'}
 (async()=>{
   $('ins').hidden=!ios||alone;usage();
   try{

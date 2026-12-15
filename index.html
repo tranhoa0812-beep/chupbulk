@@ -132,7 +132,7 @@ img:not([src]){visibility:hidden}
 .nm{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center;font-size:14px;line-height:1.3}.nm b{display:block;font-size:22px}
 .nm button{border-radius:12px;padding:6px 2px}.nm button[aria-pressed=true]{background:var(--pale);color:var(--leaf);font-weight:600}
 .sm{display:flex;align-items:center;gap:8px;padding:0 4px 0 16px;font-size:14px;color:var(--mute)}.sm span{flex:1}.sm button{color:var(--leaf);font-weight:700;padding:0 12px}
-#pg{padding-bottom:calc(100px + var(--sb))}#pg .gr{padding:0;margin:0}
+#pg{padding-bottom:calc(160px + var(--sb))}#pg .gr{padding:0;margin:0}
 .gh{display:flex;align-items:center;width:100%;text-align:left;padding:16px 10px 8px 16px;gap:8px}
 .gh>span{flex:1}.gh b{display:block;font-size:18px;line-height:1.25;overflow-wrap:anywhere}.gh small{font-size:14px;color:var(--mute)}
 .gh em{font-style:normal;font-weight:700;color:var(--leaf);font-size:15px;padding-right:6px}
@@ -150,7 +150,7 @@ nav button[aria-current]{color:var(--leaf);font-weight:700}
 nav #go i{width:60px;height:46px;border-radius:15px;background:var(--leaf);color:#fff;display:grid;place-items:center}
 .fx .col{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.100fr) minmax(0,.8fr);gap:8px;padding:10px 12px calc(14px + var(--sb)*.7)}
 .fx button{min-height:52px;border-radius:12px;font-weight:700;background:var(--pale);color:var(--leaf)}
-.fx #shr{background:var(--leaf);color:#fff}.fx #del{background:#fbe9ea;color:var(--no)}.fx button:disabled{opacity:.45}
+.fx #shx{grid-column:1/-1;min-height:44px;background:none;font-weight:600;font-size:15px}.fx #shr{background:var(--leaf);color:#fff}.fx #del{background:#fbe9ea;color:var(--no)}.fx button:disabled{opacity:.45}
 </style>
 <nav id="nav" aria-label="Chính"><div class="col">
 <button data-v="home"><svg class="i"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Bảng tin</button>
@@ -158,7 +158,7 @@ nav #go i{width:60px;height:46px;border-radius:15px;background:var(--leaf);color
 <button id="go" aria-label="Chụp ảnh"><i><svg class="i"><use href="#cam"/></svg></i></button>
 <button data-v="page"><svg class="i"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>Album</button>
 </div></nav>
-<div class="fx" id="fx" hidden><div class="col"><button id="shr"></button><button id="mvb">Chuyển</button><button id="del">Xóa</button></div></div>
+<div class="fx" id="fx" hidden><div class="col"><button id="shx">Thử: gửi ảnh kèm chữ luôn</button><button id="shr"></button><button id="mvb">Chuyển</button><button id="del">Xóa</button></div></div>
 
 <section id="camv" hidden aria-label="Màn hình chụp">
 <style>
@@ -332,7 +332,7 @@ function page(){
   let i=0;
   $('pg').innerHTML=pgs.map((g,j)=>{const u=g.l.filter(x=>!x.p.sent).length,all=g.l.every(x=>picked.has(x.p.id)),go=o.grp==='code';
     return (g.t?`<${picking||go?'button':'div'} class="gh" data-g="${j}"><span><b>${esc(g.t)}</b><small>${g.l.length} ảnh${u?`, ${u} chưa gửi`:', đã gửi hết'}</small></span>${picking?`<em>${all?'Bỏ chọn':'Chọn'}</em>`:go?'<em>Xem mã</em>':''}</${picking||go?'button':'div'}>`:'')+`<div class="gr">${g.l.map(x=>cell(x,i++)).join('')}</div>`}).join('')||`<div class="mt"><b>${base.length?'Không có ảnh nào ở mục này':'Album này chưa có ảnh'}</b><p>${o.flt==='un'&&base.length?'Mọi ảnh đều đã được chia sẻ.':base.length?'Bấm Bỏ để xem lại tất cả ảnh.':'Bấm nút máy ảnh để chụp.'}</p></div>`;
-  if(picking){const k=picked.size;$('shr').textContent=k?`Chia sẻ ${k} ảnh`:'Chia sẻ';for(const b of ['shr','mvb','del'])$(b).disabled=!k}
+  if(picking){const k=picked.size;$('shr').textContent=k?`Chia sẻ ${k} ảnh`:'Chia sẻ';for(const b of ['shr','shx','mvb','del'])$(b).disabled=!k}
 }
 const openCode=d=>{if(view!=='page'||!scope)from=view;al=d.al;keep();scope=d;show('page');scrollTo(0,0)};
 
@@ -461,23 +461,36 @@ function move(ids,id){
 }
 function noteOf(s){ask(`<form><h3>Ghi chú</h3><p>Chữ đã in trên ảnh không đổi.</p><input aria-label="Ghi chú" value="${esc(s.note)}" autocomplete="off"><div class="ac"><button type="button" data-x>Hủy</button><button class="p">Lưu</button></div></form>`,v=>{s.note=v;render()})}
 
-/* chia sẻ nhiều ảnh một lượt; gửi xong lá chuyển xanh */
+/* nội dung gửi kèm: tên mã, dòng dưới là ghi chú; nhiều mã thì mỗi mã một dòng */
+function caption(l){
+  const m=new Map();for(const x of l){const n=m.get(x.d.code)||new Set();if(x.s.note)n.add(x.s.note);m.set(x.d.code,n)}
+  return [...m].map(([c,n])=>n.size?c+(m.size>1?': ':'\n')+[...n].join(', '):c).join('\n')}
+/* chia sẻ nhiều ảnh một lượt; tự copy tên mã để dán vào Zalo; gửi xong lá chuyển xanh */
 let sharing=false;
 async function filesOf(l){
   const num=new Map();for(const x of flat().reverse()){const k=x.d.al+'|'+x.d.code+'|'+dmy(x.p.at);const m=num.get(k)||new Map();m.set(x.p.id,m.size+1);num.set(k,m)}
   const out=[];for(const x of l){const b=await getBuf('full',x.p.id);if(!b)throw new Error('missing');
     out.push(new File([b],x.d.code.replace(/[^\p{L}\p{N}_-]+/gu,'-')+'_'+dmy(x.p.at).replace(/\//g,'-')+'_'+p2(num.get(x.d.al+'|'+x.d.code+'|'+dmy(x.p.at)).get(x.p.id))+'.jpg',{type:'image/jpeg'}))}
   return out}
-async function share(l){
+/* phải gọi ngay trong cú chạm, iPhone mới cho copy */
+function copyText(t){
+  const old=()=>{const a=document.createElement('textarea');a.value=t;a.readOnly=true;a.style.cssText='position:fixed;top:0;opacity:0;font-size:16px';(dg.open?dg:document.body).append(a);a.select();a.setSelectionRange(0,t.length);let ok=false;try{ok=document.execCommand('copy')}catch(_){}a.remove();return ok};
+  if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(t).then(()=>true,()=>old());
+  return Promise.resolve(old())}
+async function share(l,withText){
   if(!l.length||sharing)return;
-  const ok=()=>{l.forEach(x=>x.p.sent=true);if(view==='page'){picking=false;picked.clear()}if(view==='view'){vinfo();save()}else render()};
-  let files;sharing=true;if(l.length>4)toast('Đang chuẩn bị '+l.length+' ảnh…');
+  const text=caption(l),sent=()=>{l.forEach(x=>x.p.sent=true);if(view==='page'){picking=false;picked.clear()}if(view==='view'){vinfo();save()}else render()};
+  /* cách thử: không tự đánh dấu đã gửi, vì app nhận có thể bỏ mất ảnh */
+  const ok=()=>withText?ask(`<form><h3>Ảnh và chữ có tới đủ không?</h3><p>Xem lại trong Zalo. Ảnh đã tới thì bấm nút bên phải để lá chuyển xanh.</p><div class="ac"><button type="button" data-x>Thiếu ảnh</button><button class="p">Ảnh đã tới</button></div></form>`,sent):sent();
+  const copy=()=>copyText(text).then(y=>toast(y?'Đã copy tên mã, sang Zalo chỉ cần dán':'Chưa copy được tên mã, bạn gõ tay giúp nhé'));
+  let files;sharing=true;copy();
   try{files=await filesOf(l)}catch(_){toast('Không đọc được ảnh để chia sẻ');return}finally{sharing=false}
-  $('ts').classList.remove('on');
-  if(!navigator.canShare||!navigator.canShare({files})){
-    ask(`<form><h3>Máy này không có khung chia sẻ</h3><p>Bạn có thể tải ${l.length} ảnh xuống thay thế.</p><div class="ac"><button type="button" data-x>Hủy</button><button class="p">Tải ảnh</button></div></form>`,()=>{files.forEach((f,i)=>setTimeout(()=>{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),20000)},i*300));ok()});return}
-  const go=async()=>{try{await navigator.share({files});ok()}catch(e){const n=e&&e.name;if(n==='AbortError')return;
-    if(n==='NotAllowedError')ask(`<form><h3>${l.length} ảnh đã sẵn sàng</h3><p>Bấm để mở khung chia sẻ của iPhone.</p><div class="ac"><button type="button" data-x>Hủy</button><button class="p">Chia sẻ</button></div></form>`,()=>{go()});
+  const pack=withText?{files,text}:{files};
+  if(!navigator.canShare||!navigator.canShare(pack)){
+    if(withText&&navigator.canShare&&navigator.canShare({files})){toast('Máy này không gửi được ảnh kèm chữ, hãy dùng nút Chia sẻ');return}
+    ask(`<form><h3>Máy này không có khung chia sẻ</h3><p>Bạn có thể tải ${l.length} ảnh xuống thay thế.</p><div class="ac"><button type="button" data-x>Hủy</button><button class="p">Tải ảnh</button></div></form>`,()=>{files.forEach((f,i)=>setTimeout(()=>{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),20000)},i*300));sent()});return}
+  const go=async()=>{try{await navigator.share(pack);ok()}catch(e){const n=e&&e.name;if(n==='AbortError')return;
+    if(n==='NotAllowedError')ask(`<form><h3>${l.length} ảnh đã sẵn sàng</h3><p>Tên mã đã copy. Bấm để mở khung chia sẻ của iPhone.</p><div class="ac"><button type="button" data-x>Hủy</button><button class="p">Chia sẻ</button></div></form>`,()=>{copy();go()});
     else toast(l.length>10?'Không chia sẻ được, thử chọn ít ảnh hơn':'Không mở được khung chia sẻ, đóng app mở lại rồi thử')}};
   go();
 }
@@ -528,9 +541,9 @@ $('feed').onclick=e=>{
   if(h('code'))openCode(d);else if(h('i'))viewer(xs,+h('i').dataset.i);else if(h('more'))start(d.code,'');else if(h('share'))share(xs);else if(h('note'))noteOf(s);
   else if(h('leaf')){const on=!sentAll(s);s.ph.forEach(p=>p.sent=on);leafBtn(h('leaf'),on);save()}
   else if(h('menu')){
-    ask(`<h3>${esc(d.code)}</h3><p>${when(s,d)}, ${s.ph.length} ảnh</p><div class="mn"><button data-m="n">${ic('pen')}${s.note?'Sửa ghi chú':'Thêm ghi chú'}</button><button data-m="m"><svg class="i"><path d="M4 12h15M13 6l6 6-6 6"/></svg>Chuyển sang album khác</button><button data-m="d" style="color:var(--no)">${ic('bin')}Xóa lần chụp này</button></div><div class="ac"><button type="button" data-x>Đóng</button></div>`);
+    ask(`<h3>${esc(d.code)}</h3><p>${when(s,d)}, ${s.ph.length} ảnh</p><div class="mn"><button data-m="n">${ic('pen')}${s.note?'Sửa ghi chú':'Thêm ghi chú'}</button><button data-m="m"><svg class="i"><path d="M4 12h15M13 6l6 6-6 6"/></svg>Chuyển sang album khác</button><button data-m="x">${ic('send')}Thử gửi ảnh kèm chữ luôn</button><button data-m="d" style="color:var(--no)">${ic('bin')}Xóa lần chụp này</button></div><div class="ac"><button type="button" data-x>Đóng</button></div>`);
     const ids=new Set(s.ph.map(p=>p.id));
-    dg.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>({n:()=>noteOf(s),m:()=>pickAl(`Chuyển ${ids.size} ảnh sang`,id=>{move(ids,id);render()},true),d:()=>askDel(ids.size,()=>{rm(ids);render()})})[b.dataset.m]());
+    dg.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>({n:()=>noteOf(s),x:()=>{dg.close();share(xs,true)},m:()=>pickAl(`Chuyển ${ids.size} ảnh sang`,id=>{move(ids,id);render()},true),d:()=>askDel(ids.size,()=>{rm(ids);render()})})[b.dataset.m]());
   }
 };
 $('q').oninput=finder;
@@ -551,6 +564,7 @@ $('page').onclick=e=>{
   else if(h('ren'))renAl(albs.find(a=>a.id===al));
   else if(h('more'))start(scope.code,'');
 };
+$('shx').onclick=()=>share(pl.filter(x=>picked.has(x.p.id)),true);
 $('shr').onclick=()=>share(pl.filter(x=>picked.has(x.p.id)));
 $('mvb').onclick=()=>pickAl(`Chuyển ${picked.size} ảnh sang`,id=>{move(picked,id);picked=new Set();picking=false;render()},true);
 $('del').onclick=()=>askDel(picked.size,()=>{rm(picked);picked=new Set();picking=false;render()});
@@ -595,7 +609,7 @@ function watch(){document.querySelectorAll('img[data-b]').forEach(i=>{if(!i.eye)
 function toast(t){const e=$('ts');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),3500)}
 
 const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),alone=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
-async function usage(){let t='';try{const e=await navigator.storage.estimate(),m=e.usage/1048576;if(m>1)t=` App đang dùng khoảng ${m<1024?Math.round(m)+' MB':(m/1024).toFixed(1).replace('.',',')+' GB'}.`}catch(_){}$('dm').textContent='Ảnh chỉ nằm trên điện thoại này, xóa app là mất. Ảnh cần giữ thì hãy chia sẻ ra ngoài.'+t+' Bản 1.3'}
+async function usage(){let t='';try{const e=await navigator.storage.estimate(),m=e.usage/1048576;if(m>1)t=` App đang dùng khoảng ${m<1024?Math.round(m)+' MB':(m/1024).toFixed(1).replace('.',',')+' GB'}.`}catch(_){}$('dm').textContent='Ảnh chỉ nằm trên điện thoại này, xóa app là mất. Ảnh cần giữ thì hãy chia sẻ ra ngoài.'+t+' Bản 1.4'}
 (async()=>{
   $('ins').hidden=!ios||alone;usage();
   try{

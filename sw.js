@@ -1,5 +1,5 @@
 // Giữ app chạy được khi mất mạng. Đổi số bản khi có file mới.
-const V='chup-bulk-v3';
+const V='chup-bulk-v4';
 const F=['./','manifest.webmanifest','leaf.webp','girl.webp','icon-180.png','icon-192.png','icon-512.png',
   ...['latin','vietnamese'].flatMap(s=>[400,500,600,700,800].map(w=>`fonts/bvp-${s}-${w}.woff2`))];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(F.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));
